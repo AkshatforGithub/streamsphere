@@ -1,0 +1,1488 @@
+{
+  "info": {
+    "name": "StreamSphere API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Catalog, uploads, media processing, playback authorization, watch progress, playlists, subscriptions and operations. Errors share one shape: `{ error: { code, message, details? }, requestId }` and every response carries `x-request-id`. Identity is the `x-demo-user` header. Playback: authorize → stream URL with a 5-minute signed token → heartbeats every 15 s. Each stream request re-checks the session and the subscription, so an old link stops working as soon as access ends."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "sessionId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "jobId",
+      "value": ""
+    },
+    {
+      "key": "thumbnailId",
+      "value": ""
+    },
+    {
+      "key": "providerRef",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "Browse and search the catalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a draft title (editor); a film gets its feature episode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-elif"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tidal Choir\",\n  \"kind\": \"series\",\n  \"synopsis\": \"A choir that sings only at low tide.\",\n  \"genre\": \"music\",\n  \"tags\": [\n    \"sea\",\n    \"music\"\n  ],\n  \"year\": 2026,\n  \"tier_required\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Title with episodes, asset status and the caller's progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles/t-night-ferry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles",
+                "t-night-ferry"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Edit metadata with optimistic locking",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-elif"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles/t-harbour-lights",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles",
+                "t-harbour-lights"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"version\": 1,\n  \"synopsis\": \"Updated synopsis\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Move through draft → review → published → archived; publishing needs a ready video for every episode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-elif"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles/t-harbour-lights/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles",
+                "t-harbour-lights",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"to\": \"published\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Add an episode to a series",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-elif"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/titles/t-harbour-lights/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "titles",
+                "t-harbour-lights",
+                "episodes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"season\": 1,\n  \"number\": 4,\n  \"name\": \"Episode 4\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Media",
+      "item": [
+        {
+          "name": "Upload an MP4 (≤4 MB) for an episode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-demo-user",
+                "value": "u-elif"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/episodes/t-quiet-orchard-e1/upload",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "episodes",
+                "t-quiet-orchard-e1",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "media/sample-480p.mp4"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Assets with renditions and dead-job counts, plus recent rejected uploads",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Asset with probe results, renditions, jobs and thumbnails",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/assets/a-t-harbour-lights-e3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assets",
+                "a-t-harbour-lights-e3"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Processing jobs (probe, transcode, thumbnail)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Run due jobs now",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs/run",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "run"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Requeue a dead job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/jobs/{{jobId}}/retry",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "jobs",
+                "{{jobId}}",
+                "retry"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Thumbnail image (SVG)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/thumbnails/{{thumbnailId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "thumbnails",
+                "{{thumbnailId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Playback",
+      "item": [
+        {
+          "name": "Start playback on a device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/authorize",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playback",
+                "authorize"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"episode_id\": \"t-night-ferry-e3\",\n  \"device_id\": \"d-mira-tv\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sandbox CDN: serve the rendition with byte ranges",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/stream?t={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "stream?t={{token}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Keep the session alive (every 15 s); renews the token when it is close to expiry and can carry progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/{{sessionId}}/heartbeat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playback",
+                "{{sessionId}}",
+                "heartbeat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"position_s\": 8.5,\n  \"client_seq\": 1797840000000\n}"
+            }
+          }
+        },
+        {
+          "name": "End the session and free the screen",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playback/{{sessionId}}/stop",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playback",
+                "{{sessionId}}",
+                "stop"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Save watch progress",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/progress",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "progress"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{sessionId}}\",\n  \"position_s\": 8.5,\n  \"client_seq\": 1797840000000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Viewer",
+      "item": [
+        {
+          "name": "Viewer home: hero, continue watching, recommendations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/home",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "home"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Personal ranking from watch history; popular titles for new viewers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-nia"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recommendations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recommendations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Your devices and which are playing now",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "devices"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Register a device",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/devices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "devices"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kitchen tablet\",\n  \"kind\": \"tablet\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Subscriptions",
+      "item": [
+        {
+          "name": "Your plan, open sessions, payments and the plan list",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-theo"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/me/subscription",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "me",
+                "subscription"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Subscribe, renew or change plan with a sandbox card",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-lena"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/checkout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                "checkout"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan_id\": \"premium\",\n  \"card\": \"4242424242424242\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cancel now; open sessions are revoked",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/subscriptions/cancel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "subscriptions",
+                "cancel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sandbox provider callback; each event id is handled once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/payments/callback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "payments",
+                "callback"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"event_id\": \"evt_demo_1\",\n  \"provider_ref\": \"{{providerRef}}\",\n  \"outcome\": \"succeeded\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Playlists",
+      "item": [
+        {
+          "name": "Your playlists",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create a playlist",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rainy day\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Playlist items in order (only the owner)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists/pl-mira-weekend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists",
+                "pl-mira-weekend"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete a playlist",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists/pl-mira-docs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists",
+                "pl-mira-docs"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add a published title at the end",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists/pl-mira-weekend/items",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists",
+                "pl-mira-weekend",
+                "items"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_id\": \"t-salt-road\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove a title; positions close up",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists/pl-mira-weekend/items/t-ice-line",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists",
+                "pl-mira-weekend",
+                "items",
+                "t-ice-line"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Set the order (must list every title once)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-mira"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/playlists/pl-mira-weekend/reorder",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "playlists",
+                "pl-mira-weekend",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title_ids\": [\n    \"t-ice-line\",\n    \"t-glasshouse\",\n    \"t-low-tide\"\n  ]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Support",
+      "item": [
+        {
+          "name": "Find subscribers by name or email",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/subscribers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "subscribers"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Subscriber with plans, payments, sessions and recent denials",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/subscribers/u-lena",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "subscribers",
+                "u-lena"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Add 1–30 days (also revives a lapsed plan)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/subscribers/u-lena/extend",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "subscribers",
+                "u-lena",
+                "extend"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"days\": 7,\n  \"reason\": \"Goodwill after outage\"\n}"
+            }
+          }
+        },
+        {
+          "name": "End a plan now and revoke sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/subscribers/u-mira/end-access",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "subscribers",
+                "u-mira",
+                "end-access"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Chargeback filed\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refund a successful charge once",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-sam"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/support/payments/p-mira-1/refund",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "support",
+                "payments",
+                "p-mira-1",
+                "refund"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Charged twice\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        {
+          "name": "Expire finished plans, fail payments with no callback after 15 min, close idle sessions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ops/sweep",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ops",
+                "sweep"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Email outbox",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send queued emails through the sandbox mailer (3 tries each)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ravi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/notifications/dispatch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "notifications",
+                "dispatch"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Plays by day, completion, denials by reason, job failure rate, top titles, subscribers, revenue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "analytics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Incident checks: transcoding, playback, entitlements, latency, storage, billing",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/incidents",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "incidents"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Failure simulation switches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Flip a switch: storage_outage, transcoder_outage, email_outage, cdn_latency_ms",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "settings"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"key\": \"cdn_latency_ms\",\n  \"value\": 1200\n}"
+            }
+          }
+        },
+        {
+          "name": "Kill switch: revoke every open session of a user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/u-theo/revoke",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "u-theo",
+                "revoke"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Account sharing investigation\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Append-only audit log",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-demo-user",
+                "value": "u-ada"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/audit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "audit"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Readiness: database and media storage",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ready"
+              ]
+            }
+          }
+        },
+        {
+          "name": "This document",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/openapi",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "openapi"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
