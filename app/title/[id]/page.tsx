@@ -29,7 +29,7 @@ export default function TitlePage({ params }: { params: Promise<{ id: string }> 
                 {t.tier_required > 1 && <span className="inline-flex items-center gap-1 rounded-md bg-raised px-2 py-0.5 text-xs font-semibold"><LockIcon className="h-3 w-3" />Premium</span>}
                 {t.status !== "published" && <Badge s={t.status} />}
               </p>
-              <h1 className="text-5xl font-extrabold tracking-tight leading-[1.02]">{t.name}</h1>
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.02]">{t.name}</h1>
               <p className="text-[17px] text-muted max-w-xl">{t.synopsis}</p>
               {t.tags.length > 0 && <p className="flex flex-wrap gap-2">{t.tags.map((g) => <span key={g} className="rounded-full border border-line px-3 py-1 text-xs text-muted">{g}</span>)}</p>}
               {viewer && (

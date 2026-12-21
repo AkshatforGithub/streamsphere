@@ -73,7 +73,7 @@ export default function Ops() {
           <Table>
             <thead><tr><Th>File</Th><Th>Title</Th><Th>Status</Th><Th>Renditions</Th><Th>Uploaded</Th></tr></thead>
             <tbody>
-              {a.slice(0, 20).map((x) => (
+              {a.slice(0, 12).map((x) => (
                 <tr key={x.id}>
                   <Td><Link href={`/ops/assets/${x.id}`} className="font-semibold hover:text-accent">{x.filename}</Link></Td>
                   <Td>{x.title} · {x.episode}</Td>

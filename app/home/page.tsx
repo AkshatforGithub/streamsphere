@@ -23,7 +23,7 @@ export default function HomePage() {
           {data.hero && <Hero h={data.hero} />}
           {data.continue_watching.length > 0 && (
             <Row title="Continue watching">
-              {data.continue_watching.map((c) => (
+              {data.continue_watching.slice(0, 5).map((c) => (
                 <Poster key={c.title_id} t={{ id: c.title_id, name: c.name, color: c.color, ink: c.ink, locked: c.locked }} href={`/watch/${c.episode_id}`}
                   progress={{ pos: c.position_s, dur: c.duration_s }} meta={`${c.kind === "series" ? c.episode + " · " : ""}${clock(c.duration_s - c.position_s)} left`} />
               ))}
@@ -31,7 +31,7 @@ export default function HomePage() {
           )}
           <Row title={data.recommendations.strategy === "personal" ? "Picked for you" : "Popular this week"}
             note={data.recommendations.strategy === "personal" ? "Ranked from what you have watched" : "Watch something to get personal picks"}>
-            {data.recommendations.items.map((r) => <Poster key={r.id} t={r} meta={r.reason} />)}
+            {data.recommendations.items.slice(0, 5).map((r) => <Poster key={r.id} t={r} meta={r.reason} />)}
           </Row>
         </div>
       )}
@@ -56,7 +56,7 @@ function Hero({ h }: { h: NonNullable<Home["hero"]> }) {
     <section className="grid md:grid-cols-[1fr_minmax(0,560px)] gap-8 items-center">
       <div className="space-y-4 order-2 md:order-1">
         <p className="text-sm text-muted">{label(h.genre ?? "")} · {h.year} · {h.kind === "series" ? "Series" : "Film"}</p>
-        <h1 className="text-5xl sm:text-6xl font-extrabold tracking-tight leading-[1.02]">{h.name}</h1>
+        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.02]">{h.name}</h1>
         <p className="text-[17px] text-muted max-w-md">{h.synopsis}</p>
         {resume && h.duration_s ? (
           <div className="max-w-sm space-y-2">

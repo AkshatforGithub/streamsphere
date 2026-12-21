@@ -57,7 +57,7 @@ INSERT INTO objects (key, mime, size_bytes) VALUES
 
 -- Every episode except Harbour Lights ep 3 and The Quiet Orchard has a ready asset.
 INSERT INTO assets (id, episode_id, object_key, filename, mime, size_bytes, sha256, status, duration_s, width, height, created_by, created_at)
-SELECT 'a-' || e.id, e.id, 'bundled/sample-720p.mp4', replace(e.title_id, 't-', '') || '-' || e.number || '.mp4', 'video/mp4', 197311,
+SELECT 'a-' || e.id, e.id, 'bundled/sample-720p.mp4', regexp_replace(e.title_id, '^t-', '') || '-' || e.number || '.mp4', 'video/mp4', 197311,
        'seed-' || e.id, 'ready', 20, 1280, 720, 'u-elif', now() - interval '30 days'
 FROM episodes e WHERE e.id NOT IN ('t-harbour-lights-e3', 't-quiet-orchard-e1');
 
@@ -109,11 +109,12 @@ INSERT INTO playback_sessions (user_id, device_id, episode_id, rendition_id, jti
 SELECT u.user_id, u.device_id, e.id, r.id, 'seed-' || u.user_id || '-' || e.id || '-' || g,
        'ended', now() - (g || ' hours')::interval, now() - (g || ' hours')::interval + interval '18 minutes',
        now() - (g || ' hours')::interval + interval '5 minutes', now() - (g || ' hours')::interval + interval '20 minutes', 'stopped'
-FROM generate_series(4, 160, 6) g
-JOIN LATERAL (SELECT * FROM (VALUES ('u-mira', 'd-mira-tv'), ('u-theo', 'd-theo-laptop'), ('u-lena', 'd-lena-tablet')) v(user_id, device_id) OFFSET (g / 6) % 3 LIMIT 1) u ON true
+FROM generate_series(2, 166, 3) g
+JOIN LATERAL (SELECT * FROM (VALUES ('u-mira', 'd-mira-tv'), ('u-theo', 'd-theo-laptop'), ('u-lena', 'd-lena-tablet')) v(user_id, device_id) OFFSET g % 3 LIMIT 1) u ON true
 JOIN LATERAL (SELECT ep.id FROM episodes ep JOIN titles t ON t.id = ep.title_id
               WHERE t.status = 'published' ORDER BY (abs(hashtext(ep.id || g::text)) % 20 + CASE t.id WHEN 't-night-ferry' THEN -3 WHEN 't-salt-road' THEN -5 WHEN 't-low-tide' THEN -3 ELSE 0 END), ep.id LIMIT 1) e ON true
-JOIN renditions r ON r.asset_id = 'a-' || e.id AND r.profile = '720p';
+JOIN renditions r ON r.asset_id = 'a-' || e.id AND r.profile = '720p'
+WHERE abs(hashtext('p' || g::text)) % 10 < 6;
 
 INSERT INTO playback_denials (user_id, episode_id, reason, at) VALUES
   ('u-lena', 't-spice-market-e1', 'subscription_inactive', now() - interval '2 days'),
@@ -132,3 +133,9 @@ INSERT INTO notifications (user_id, to_email, kind, subject, body, status, attem
 
 INSERT INTO settings (key, value) VALUES
   ('storage_outage', 'false'), ('transcoder_outage', 'false'), ('email_outage', 'false'), ('cdn_latency_ms', '0');
+
+INSERT INTO audit_log (entity, entity_id, action, actor, detail, at) VALUES
+  ('title', 't-glasshouse', 'status:review->published', 'u-elif', '{}', now() - interval '12 days'),
+  ('title', 't-harbour-lights', 'status:draft->review', 'u-elif', '{}', now() - interval '3 hours'),
+  ('asset', 'a-t-harbour-lights-e3', 'uploaded', 'u-elif', '{"episode": "t-harbour-lights-e3"}', now() - interval '2 hours'),
+  ('subscription', 's-lena', 'expired', NULL, '{"reason": "renewal payment declined"}', now() - interval '3 days');

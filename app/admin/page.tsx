@@ -135,6 +135,7 @@ export default function Admin() {
                   {audit.data.items.slice(0, 15).map((a) => (
                     <tr key={a.id}><Td className="text-dim whitespace-nowrap">{ago(a.at)}</Td><Td>{a.actor_name ?? "System"}</Td><Td className="font-semibold">{label(a.entity)} · {a.action.replace(/_/g, " ")}</Td><Td className="text-dim text-xs max-w-sm truncate">{JSON.stringify(a.detail)}</Td></tr>
                   ))}
+                  {!audit.data.items.length && <tr><Td className="text-dim">No changes recorded yet.</Td><Td /><Td /><Td /></tr>}
                 </tbody>
               </Table>
             )}
