@@ -99,13 +99,13 @@ The tests run against the database in `DATABASE_URL` and reset it before each fi
 
 | File | Covers |
 |---|---|
-| `tests/catalog.test.ts` | Search and filters, staff-only drafts, the status workflow, publishing needs ready video, version conflicts |
-| `tests/media.test.ts` | MP4 probing, upload validation and duplicates, the job pipeline, idempotent enqueue, retries to dead and recovery, lease reclaim |
-| `tests/playback.test.ts` | Plan and tier checks, signed tokens, screen limits, heartbeats and renewal, stale progress, the expired-plan link replay |
+| `tests/catalog.test.ts` | Search, filters and pagination, plan locks, staff-only drafts, the status workflow, publishing needs ready video, stale edits |
+| `tests/media.test.ts` | MP4 probing, upload validation and duplicates, the job pipeline, idempotent enqueue and re-runs, retries to dead and recovery, corrupt files, a transcoder outage |
+| `tests/playback.test.ts` | Plan and tier checks, byte ranges, screen limits under concurrent starts, the expired-plan link replay, stopped/expired/tampered links, heartbeats and renewal, progress sync, storage outage |
 | `tests/playlists.test.ts` | Create, add, reorder, remove, ownership |
-| `tests/billing.test.ts` | Checkout with each test card, idempotency, callbacks deduplicated, pro-rated upgrades, cancel, sweep, support actions |
-| `tests/recommend.test.ts` | Ranking maths on fixed input, the new-viewer fallback, locked and finished titles |
-| `tests/ops.test.ts` | Analytics, each failure drill showing in the checks, the kill switch, the append-only audit log |
+| `tests/billing.test.ts` | Idempotent renewal, declined cards, pro-rated upgrades, slow payments settled once by callback, cancel, sweep, support actions, email retries |
+| `tests/recommend.test.ts` | Ranking maths on fixed input, the new-viewer fallback, speed on a large catalog, home feeds, locked titles |
+| `tests/ops.test.ts` | Analytics access, the seeded incidents, storage outage and latency drills, the append-only audit log |
 | `tests/openapi.test.ts` | Every route and method is in the spec |
 
 ## Project layout
