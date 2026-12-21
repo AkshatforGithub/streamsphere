@@ -31,11 +31,20 @@ export default function AccountPage() {
   const a = acc.data;
 
   const open = (p: Plan) => { setBuy(p); setKey(newKey("checkout")["idempotency-key"]); };
-  const pay = () => run("pay", async () => {
+  const pay = () => {
+    let settled = false;
+    return run("pay", async () => {
     const r = await post<{ payment: { status: string; failure_reason: string | null } }>("/api/subscriptions/checkout", { plan_id: buy!.id, card }, { "idempotency-key": key });
+    settled = true;
     if (r.payment.status === "failed") throw new Error(`Payment failed: ${label(r.payment.failure_reason ?? "declined")}`);
     return r;
-  }, "Payment received").then((ok) => { if (ok) setBuy(null); void acc.reload(); });
+  }, "Payment received").then((ok) => {
+    // A declined payment is settled, so the next try is a new payment with its own key.
+    // A network error keeps the key, so retrying cannot charge twice.
+    if (ok) setBuy(null); else if (settled) setKey(newKey("checkout")["idempotency-key"]);
+    void acc.reload();
+  });
+  };
 
   const action = (p: Plan) => !a?.live ? (a?.latest ? "Renew" : "Subscribe") : a.live.plan_id === p.id ? "Pay 30 more days" : p.tier > a.live.tier ? "Upgrade" : "Switch";
 
