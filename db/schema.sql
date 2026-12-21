@@ -224,6 +224,7 @@ CREATE TABLE payments (
   subscription_id text REFERENCES subscriptions(id),
   plan_id text NOT NULL REFERENCES plans(id),
   kind text NOT NULL CHECK (kind IN ('charge', 'refund')),
+  purpose text NOT NULL DEFAULT 'new' CHECK (purpose IN ('new', 'renew', 'change', 'refund')),
   amount_cents int NOT NULL CHECK (amount_cents >= 0),
   status text NOT NULL CHECK (status IN ('pending', 'succeeded', 'failed', 'refunded')),
   idempotency_key text NOT NULL,

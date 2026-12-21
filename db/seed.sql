@@ -25,7 +25,7 @@ INSERT INTO payments (id, user_id, subscription_id, plan_id, kind, amount_cents,
   ('p-lena-1', 'u-lena', 's-lena', 'premium', 'charge', 1299, 'succeeded', 'seed-lena-1', 'sbx_seed_lena_1', now() - interval '33 days'),
   ('p-lena-2', 'u-lena', 's-lena', 'premium', 'charge', 1299, 'failed', 'seed-lena-2', 'sbx_seed_lena_2', now() - interval '3 days'),
   ('p-nia-1', 'u-nia', 's-nia', 'premium', 'charge', 1299, 'succeeded', 'seed-nia-1', 'sbx_seed_nia_1', now() - interval '2 days');
-UPDATE payments SET failure_reason = 'card_declined' WHERE id = 'p-lena-2';
+UPDATE payments SET failure_reason = 'card_declined', purpose = 'renew' WHERE id = 'p-lena-2';
 
 INSERT INTO titles (id, name, kind, synopsis, genre, tags, year, tier_required, status, color, ink, published_at, created_by) VALUES
   ('t-salt-road', 'The Salt Road', 'film', 'Three caravans, one desert crossing, and the last trade route still walked on foot.', 'documentary', '{desert,travel,culture}', 2025, 1, 'published', '#f0a35e', '#2b1410', now() - interval '30 days', 'u-elif'),
