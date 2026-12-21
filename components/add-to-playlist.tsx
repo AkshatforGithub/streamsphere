@@ -14,10 +14,11 @@ export function AddToPlaylist({ titleId, className = "btn" }: { titleId: string;
   const show = async () => { setOpen(true); setLists((await get<{ items: PL[] }>("/api/playlists")).items); };
   const add = (id: string, label: string) => run(id, () => post(`/api/playlists/${id}/items`, { title_id: titleId }), `Added to ${label}`).then((ok) => ok && setOpen(false));
   const create = async () => {
-    await run("new", async () => {
+    const ok = await run("new", async () => {
       const p = await post<{ id: string }>("/api/playlists", { name });
       await post(`/api/playlists/${p.id}/items`, { title_id: titleId });
-    }, `Added to ${name}`) && (setOpen(false), setName(""));
+    }, `Added to ${name}`);
+    if (ok) { setOpen(false); setName(""); }
   };
   return (
     <>
