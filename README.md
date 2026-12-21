@@ -1,5 +1,7 @@
 # StreamSphere
 
+**Live:** https://streamsphere-alpha.vercel.app
+
 Video streaming with playback entitlements and subscriptions. Viewers browse the catalog, watch on their devices, keep playlists and manage their plan. Editors upload video and publish titles. Media ops run the transcoding queue. Support handles subscribers, and admins watch analytics, incident checks and the audit trail.
 
 ## Stack
