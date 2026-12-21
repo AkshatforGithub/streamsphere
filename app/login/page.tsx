@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/shell";
 import { DEMO_USERS } from "@/lib/demo";
@@ -40,15 +41,13 @@ export default function Login() {
             <h2 className="text-sm font-semibold text-dim mt-8 mb-3">Staff</h2>
             <ul className="grid sm:grid-cols-2 gap-3">{staff.map((u) => <Card key={u.id} u={u} />)}</ul>
           </div>
-          <div className="hidden lg:block rounded-2xl overflow-hidden" style={{ background: "#f0a35e" }} aria-hidden="true">
-            <svg viewBox="0 0 380 520" className="w-full h-auto">
-              <rect width="380" height="520" fill="#f0a35e" />
-              <circle cx="270" cy="150" r="70" fill="#ffd9a0" />
-              <path d="M0 340 Q100 280 200 330 T380 310 V520 H0z" fill="#c9653a" />
-              <path d="M0 410 Q130 360 240 400 T380 390 V520 H0z" fill="#8f3b24" />
-              <g fill="#2b1410"><rect x="90" y="312" width="34" height="14" rx="6" /><rect x="116" y="302" width="6" height="14" /><rect x="94" y="324" width="4" height="16" /><rect x="116" y="324" width="4" height="16" /><rect x="150" y="318" width="28" height="12" rx="5" /><rect x="172" y="309" width="5" height="12" /><rect x="154" y="328" width="3" height="14" /><rect x="172" y="328" width="3" height="14" /></g>
-              <text x="28" y="480" fill="#2b1410" fontSize="30" fontWeight="800" fontFamily="inherit">The Salt Road</text>
-            </svg>
+          <div className="hidden lg:flex relative items-end p-6 rounded-2xl overflow-hidden aspect-[380/520]" aria-hidden="true">
+            <Image src="/posters/t-last-caravan.jpg" alt="" fill sizes="380px" priority className="object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+            <div className="relative">
+              <p className="text-xs font-semibold uppercase tracking-widest text-accent-deep">Now streaming</p>
+              <p className="text-3xl font-extrabold mt-1">The Last Caravan</p>
+            </div>
           </div>
         </div>
       </div>

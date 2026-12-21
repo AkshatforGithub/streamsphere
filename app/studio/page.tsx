@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Art } from "@/components/art";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Shell } from "@/components/shell";
@@ -45,7 +46,7 @@ export default function Studio() {
             <tbody>
               {data.items.map((t) => (
                 <tr key={t.id} className="hover:bg-raised/40">
-                  <Td><Link href={`/studio/${t.id}`} className="flex items-center gap-3 font-semibold"><span className="h-8 w-12 rounded shrink-0" style={{ background: t.color }} aria-hidden="true" />{t.name}</Link></Td>
+                  <Td><Link href={`/studio/${t.id}`} className="flex items-center gap-3 font-semibold"><span className="relative h-8 w-12 rounded overflow-hidden shrink-0" style={{ background: t.color }} aria-hidden="true"><Art image={t.image} color={t.color} ink={t.ink} sizes="48px" shade="none" /></span>{t.name}</Link></Td>
                   <Td>{label(t.genre)} · {t.year}</Td>
                   <Td>{t.kind === "film" ? "Film" : t.episode_count}</Td>
                   <Td>{t.tier_required > 1 ? "Premium" : "Basic"}</Td>

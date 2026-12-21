@@ -40,8 +40,8 @@ describe("home feed", () => {
 
   it("gives Mira personal picks and her latest show to resume", async () => {
     const r = await get(homeRoute, "u-mira");
-    expect(r.json.hero).toMatchObject({ mode: "resume", title_id: "t-salt-road" });
-    expect(r.json.continue_watching.map((x: { title_id: string }) => x.title_id)).not.toContain("t-ice-line");
+    expect(r.json.hero).toMatchObject({ mode: "resume", title_id: "t-last-caravan" });
+    expect(r.json.continue_watching.map((x: { title_id: string }) => x.title_id)).not.toContain("t-whiteout");
     expect(r.json.recommendations.strategy).toBe("personal");
   });
 
@@ -53,7 +53,7 @@ describe("home feed", () => {
 
   it("marks titles above Theo's plan as locked, and keeps staff out", async () => {
     const r = await get(recs, "u-theo");
-    expect(r.json.items.find((i: { id: string }) => i.id === "t-low-tide").locked).toBe(true);
+    expect(r.json.items.find((i: { id: string }) => i.id === "t-undertow").locked).toBe(true);
     expect((await get(homeRoute, "u-elif")).status).toBe(403);
   });
 });

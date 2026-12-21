@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Art } from "@/components/art";
 import { use } from "react";
 import { Shell } from "@/components/shell";
 import { AddToPlaylist } from "@/components/add-to-playlist";
@@ -43,13 +44,8 @@ export default function TitlePage({ params }: { params: Promise<{ id: string }> 
                 </div>
               )}
             </div>
-            <div className="rounded-2xl overflow-hidden aspect-video" style={{ background: t.color }} aria-hidden="true">
-              <svg viewBox="0 0 460 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-                <rect width="460" height="260" fill={t.color} />
-                <circle cx="330" cy="90" r="56" fill={t.ink} opacity="0.22" />
-                <path d="M0 180 Q120 130 230 170 T460 160 V260 H0z" fill={t.ink} opacity="0.2" />
-                <path d="M0 220 Q150 180 280 210 T460 205 V260 H0z" fill={t.ink} opacity="0.32" />
-              </svg>
+            <div className="relative rounded-2xl overflow-hidden aspect-video" style={{ background: t.color }} aria-hidden="true">
+              <Art image={t.image} color={t.color} ink={t.ink} sizes="(max-width: 1024px) 100vw, 460px" priority shade="none" />
             </div>
           </section>
 

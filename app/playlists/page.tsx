@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import { Art } from "@/components/art";
 import { useState } from "react";
 import { Shell } from "@/components/shell";
 import { Empty, ErrorBox, Loading, useAction } from "@/components/ui";
 import { post, useData } from "@/lib/api";
 
-type PL = { id: string; name: string; items: number; colors: string[] };
+type PL = { id: string; name: string; items: number; colors: string[]; images: (string | null)[] };
 
 export default function Playlists() {
   const { data, error, loading, reload } = useData<{ items: PL[] }>("/api/playlists");
@@ -32,7 +33,7 @@ export default function Playlists() {
               <li key={p.id}>
                 <Link href={`/playlists/${p.id}`} className="card block p-4 hover:border-accent transition">
                   <div className="flex h-24 rounded-lg overflow-hidden bg-raised" aria-hidden="true">
-                    {p.colors.slice(0, 4).map((c, i) => <div key={i} className="flex-1" style={{ background: c }} />)}
+                    {p.colors.slice(0, 4).map((c, i) => <div key={i} className="relative flex-1" style={{ background: c }}><Art image={p.images[i]} color={c} ink="#f4efe9" sizes="120px" shade="none" /></div>)}
                   </div>
                   <p className="font-semibold text-lg mt-3">{p.name}</p>
                   <p className="text-sm text-dim">{p.items} title{p.items === 1 ? "" : "s"}</p>

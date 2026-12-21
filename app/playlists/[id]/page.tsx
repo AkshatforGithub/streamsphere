@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Art } from "@/components/art";
 import { useRouter } from "next/navigation";
 import { use } from "react";
 import { Shell } from "@/components/shell";
@@ -8,7 +9,7 @@ import { Empty, ErrorBox, Loading, useAction } from "@/components/ui";
 import { del, post, useData } from "@/lib/api";
 import { label } from "@/lib/format";
 
-type Item = { id: string; name: string; kind: string; genre: string; year: number; color: string; ink: string; locked: boolean };
+type Item = { id: string; name: string; kind: string; genre: string; year: number; color: string; ink: string; image: string | null; locked: boolean };
 type PL = { id: string; name: string; items: Item[] };
 
 export default function PlaylistPage({ params }: { params: Promise<{ id: string }> }) {
@@ -35,7 +36,7 @@ export default function PlaylistPage({ params }: { params: Promise<{ id: string 
                 {data.items.map((t, i) => (
                   <li key={t.id} className="flex items-center gap-4 p-3">
                     <span className="w-6 text-center text-dim font-semibold">{i + 1}</span>
-                    <Link href={`/title/${t.id}`} className="h-14 w-24 shrink-0 rounded-lg flex items-end p-2 text-xs font-extrabold" style={{ background: t.color, color: t.ink }}>{t.name}</Link>
+                    <Link href={`/title/${t.id}`} className="relative h-14 w-24 shrink-0 rounded-lg overflow-hidden" style={{ background: t.color }} aria-hidden="true" tabIndex={-1}><Art image={t.image} color={t.color} ink={t.ink} sizes="96px" shade="none" /></Link>
                     <Link href={`/title/${t.id}`} className="flex-1 min-w-0">
                       <span className="block font-semibold truncate">{t.name}</span>
                       <span className="text-[13px] text-dim flex items-center gap-1">{t.locked && <LockIcon className="h-3 w-3" />}{label(t.genre)} · {t.year}</span>

@@ -53,8 +53,8 @@ async function loadSeen(userId: string) {
 }
 
 async function loadCandidates() {
-  return q<Candidate & { kind: string; year: number; color: string; ink: string; tier_required: number; synopsis: string }>(
-    `SELECT t.id, t.name, t.kind, t.year, t.genre, t.tags, t.color, t.ink, t.tier_required, t.synopsis,
+  return q<Candidate & { kind: string; year: number; color: string; ink: string; image: string | null; tier_required: number; synopsis: string }>(
+    `SELECT t.id, t.name, t.kind, t.year, t.genre, t.tags, t.color, t.ink, t.image, t.tier_required, t.synopsis,
             (SELECT count(*)::int FROM playback_sessions s JOIN episodes e ON e.id = s.episode_id
               WHERE e.title_id = t.id AND s.started_at > now() - interval '7 days') AS plays_7d
        FROM titles t WHERE t.status = 'published'`,
@@ -72,7 +72,7 @@ export async function home(user: User) {
   const [recs, cont, tier] = await Promise.all([
     recommendations(user, 10),
     q(
-      `SELECT DISTINCT ON (t.id) t.id AS title_id, t.name, t.kind, t.genre, t.year, t.color, t.ink, t.synopsis, t.tier_required,
+      `SELECT DISTINCT ON (t.id) t.id AS title_id, t.name, t.kind, t.genre, t.year, t.color, t.ink, t.image, t.synopsis, t.tier_required,
               e.id AS episode_id, e.name AS episode, wp.position_s::float AS position_s, wp.duration_s::float AS duration_s, wp.updated_at,
               d.name AS device
          FROM watch_progress wp JOIN episodes e ON e.id = wp.episode_id JOIN titles t ON t.id = e.title_id

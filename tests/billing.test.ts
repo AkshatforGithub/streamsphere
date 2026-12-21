@@ -29,7 +29,7 @@ describe("subscriptions and payments", () => {
     expect(again.json.replayed).toBe(true);
     expect((await q("SELECT 1 FROM payments WHERE user_id = 'u-lena' AND idempotency_key = 'lena-renew-0001'")).length).toBe(1);
     expect((await sub("u-lena"))!.status).toBe("active");
-    const play = await call(authorize, "u-lena", { episode_id: "t-spice-market-e1", device_id: "d-lena-tablet" });
+    const play = await call(authorize, "u-lena", { episode_id: "t-saffron-street-e1", device_id: "d-lena-tablet" });
     expect(play.status).toBe(201);
   });
 
@@ -37,14 +37,14 @@ describe("subscriptions and payments", () => {
     const no = await pay("u-theo", "premium", "4000000000000002", "theo-up-0001");
     expect(no.json.payment).toMatchObject({ status: "failed", failure_reason: "card_declined" });
     expect((await sub("u-theo"))!.plan_id).toBe("basic");
-    await call(authorize, "u-theo", { episode_id: "t-ice-line-e1", device_id: "d-theo-laptop" });
+    await call(authorize, "u-theo", { episode_id: "t-whiteout-e1", device_id: "d-theo-laptop" });
     const up = await pay("u-theo", "premium", GOOD, "theo-up-0002");
     expect(up.json.payment.status).toBe("succeeded");
     expect(up.json.payment.amount_cents).toBeGreaterThan(220);
     expect(up.json.payment.amount_cents).toBeLessThan(240);
     expect((await sub("u-theo"))!.plan_id).toBe("premium");
     expect((await q("SELECT 1 FROM playback_sessions WHERE user_id = 'u-theo' AND status = 'active'")).length).toBe(0);
-    expect((await call(authorize, "u-theo", { episode_id: "t-low-tide-e1", device_id: "d-theo-laptop" })).status).toBe(201);
+    expect((await call(authorize, "u-theo", { episode_id: "t-undertow-e1", device_id: "d-theo-laptop" })).status).toBe(201);
   });
 
   it("settles a slow payment from the callback, once", async () => {
@@ -62,10 +62,10 @@ describe("subscriptions and payments", () => {
   });
 
   it("cancelling ends access and open sessions", async () => {
-    await call(authorize, "u-mira", { episode_id: "t-salt-road-e1", device_id: "d-mira-tv" });
+    await call(authorize, "u-mira", { episode_id: "t-last-caravan-e1", device_id: "d-mira-tv" });
     const c = await call(cancel, "u-mira", {});
     expect(c.json.revoked_sessions).toBe(1);
-    expect((await call(authorize, "u-mira", { episode_id: "t-salt-road-e1", device_id: "d-mira-tv" })).json.error.code).toBe("subscription_inactive");
+    expect((await call(authorize, "u-mira", { episode_id: "t-last-caravan-e1", device_id: "d-mira-tv" })).json.error.code).toBe("subscription_inactive");
     expect((await call(cancel, "u-mira", {})).status).toBe(422);
   });
 

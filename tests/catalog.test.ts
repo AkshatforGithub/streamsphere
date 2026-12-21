@@ -17,10 +17,10 @@ describe("catalog", () => {
     const theo = await get("/api/titles", "u-theo");
     expect(theo.status).toBe(200);
     expect(theo.json.items.every((t: { status: string }) => t.status === "published")).toBe(true);
-    const lowTide = theo.json.items.find((t: { id: string }) => t.id === "t-low-tide");
+    const lowTide = theo.json.items.find((t: { id: string }) => t.id === "t-undertow");
     expect(lowTide.locked).toBe(true);
     const mira = await get("/api/titles", "u-mira");
-    expect(mira.json.items.find((t: { id: string }) => t.id === "t-low-tide").locked).toBe(false);
+    expect(mira.json.items.find((t: { id: string }) => t.id === "t-undertow").locked).toBe(false);
   });
 
   it("searches and filters by genre with pagination", async () => {
@@ -28,14 +28,14 @@ describe("catalog", () => {
     expect(r.json.total).toBe(2);
     expect(r.json.items).toHaveLength(1);
     const g = await get("/api/titles?genre=thriller");
-    expect(g.json.items.map((t: { id: string }) => t.id).sort()).toEqual(["t-glasshouse", "t-ice-line"]);
+    expect(g.json.items.map((t: { id: string }) => t.id).sort()).toEqual(["t-the-hollow", "t-whiteout"]);
     expect((await get("/api/titles?genre=horror")).status).toBe(400);
   });
 
   it("hides drafts from viewers but shows them to staff", async () => {
-    const r = await title.GET(req("GET", "/x", "u-mira"), ctx({ id: "t-harbour-lights" }) as never);
+    const r = await title.GET(req("GET", "/x", "u-mira"), ctx({ id: "t-beacon" }) as never);
     expect(r.status).toBe(404);
-    const s = await title.GET(req("GET", "/x", "u-elif"), ctx({ id: "t-harbour-lights" }) as never);
+    const s = await title.GET(req("GET", "/x", "u-elif"), ctx({ id: "t-beacon" }) as never);
     const j = await s.json();
     expect(j.episodes).toHaveLength(3);
     expect(j.episodes[2].asset_status).toBe("failed");
@@ -55,20 +55,20 @@ describe("catalog", () => {
   });
 
   it("rejects stale edits", async () => {
-    const a = await title.PATCH(req("PATCH", "/x", "u-elif", { name: "Harbour Lights", version: 1 }), ctx({ id: "t-harbour-lights" }) as never);
+    const a = await title.PATCH(req("PATCH", "/x", "u-elif", { name: "Beacon", version: 1 }), ctx({ id: "t-beacon" }) as never);
     expect(a.status).toBe(200);
-    const b = await title.PATCH(req("PATCH", "/x", "u-elif", { name: "Harbour Lights!", version: 1 }), ctx({ id: "t-harbour-lights" }) as never);
+    const b = await title.PATCH(req("PATCH", "/x", "u-elif", { name: "Beacon!", version: 1 }), ctx({ id: "t-beacon" }) as never);
     expect(b.status).toBe(409);
     expect((await b.json()).error.code).toBe("stale_version");
   });
 
   it("blocks publishing until every episode has a ready asset, and enforces the status flow", async () => {
-    const p = await status.POST(req("POST", "/x", "u-elif", { to: "published" }), ctx({ id: "t-harbour-lights" }) as never);
+    const p = await status.POST(req("POST", "/x", "u-elif", { to: "published" }), ctx({ id: "t-beacon" }) as never);
     expect(p.status).toBe(422);
     expect((await p.json()).error.code).toBe("assets_not_ready");
-    const skip = await status.POST(req("POST", "/x", "u-elif", { to: "published" }), ctx({ id: "t-quiet-orchard" }) as never);
+    const skip = await status.POST(req("POST", "/x", "u-elif", { to: "published" }), ctx({ id: "t-the-orchard" }) as never);
     expect(skip.status).toBe(409);
-    const ok = await status.POST(req("POST", "/x", "u-elif", { to: "archived" }), ctx({ id: "t-ice-line" }) as never);
+    const ok = await status.POST(req("POST", "/x", "u-elif", { to: "archived" }), ctx({ id: "t-whiteout" }) as never);
     expect(ok.status).toBe(200);
   });
 });

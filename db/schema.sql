@@ -45,6 +45,7 @@ CREATE TABLE titles (
   status text NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'review', 'published', 'archived')),
   color text NOT NULL DEFAULT '#3b5bdb',
   ink text NOT NULL DEFAULT '#f4efe9',
+  image text,  -- artwork path, e.g. /posters/<id>.jpg; titles without one use the colour art
   version int NOT NULL DEFAULT 1,
   published_at timestamptz,
   created_by text REFERENCES users(id),

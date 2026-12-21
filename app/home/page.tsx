@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Art, artInk } from "@/components/art";
 import { Shell } from "@/components/shell";
 import { AddToPlaylist } from "@/components/add-to-playlist";
 import { PlayIcon } from "@/components/icons";
@@ -24,7 +25,7 @@ export default function HomePage() {
           {data.continue_watching.length > 0 && (
             <Row title="Continue watching">
               {data.continue_watching.slice(0, 5).map((c) => (
-                <Poster key={c.title_id} t={{ id: c.title_id, name: c.name, color: c.color, ink: c.ink, locked: c.locked }} href={`/watch/${c.episode_id}`}
+                <Poster key={c.title_id} t={{ id: c.title_id, name: c.name, color: c.color, ink: c.ink, image: c.image, locked: c.locked }} href={`/watch/${c.episode_id}`}
                   progress={{ pos: c.position_s, dur: c.duration_s }} meta={`${c.kind === "series" ? c.episode + " · " : ""}${clock(c.duration_s - c.position_s)} left`} />
               ))}
             </Row>
@@ -69,14 +70,9 @@ function Hero({ h }: { h: NonNullable<Home["hero"]> }) {
           <AddToPlaylist titleId={h.title_id} className="btn !py-3" />
         </div>
       </div>
-      <Link href={`/title/${h.title_id}`} className="order-1 md:order-2 block rounded-2xl overflow-hidden aspect-[16/10]" style={{ background: h.color }} aria-label={h.name}>
-        <svg viewBox="0 0 560 350" className="h-full w-full" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-          <rect width="560" height="350" fill={h.color} />
-          <circle cx="400" cy="120" r="70" fill={h.ink} opacity="0.22" />
-          <path d="M0 240 Q140 180 280 230 T560 210 V350 H0z" fill={h.ink} opacity="0.18" />
-          <path d="M0 290 Q180 240 340 280 T560 270 V350 H0z" fill={h.ink} opacity="0.3" />
-          <text x="32" y="318" fill={h.ink} fontSize="34" fontWeight="800">{h.name}</text>
-        </svg>
+      <Link href={`/title/${h.title_id}`} className="order-1 md:order-2 relative flex items-end p-6 rounded-2xl overflow-hidden aspect-[16/10]" style={{ background: h.color, color: artInk(h) }} aria-label={h.name}>
+        <Art image={h.image} color={h.color} ink={h.ink} sizes="(max-width: 768px) 100vw, 560px" priority />
+        <span className="relative text-3xl font-extrabold drop-shadow" aria-hidden="true">{h.name}</span>
       </Link>
     </section>
   );

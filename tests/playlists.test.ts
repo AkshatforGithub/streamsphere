@@ -23,22 +23,22 @@ describe("playlists", () => {
   });
 
   it("adds items in order, blocks duplicates and unpublished titles", async () => {
-    expect((await call(items, "u-mira", { title_id: "t-salt-road" }, { id: "pl-mira-weekend" })).json.position).toBe(3);
-    expect((await call(items, "u-mira", { title_id: "t-salt-road" }, { id: "pl-mira-weekend" })).json.error.code).toBe("already_in_playlist");
-    expect((await call(items, "u-mira", { title_id: "t-harbour-lights" }, { id: "pl-mira-weekend" })).status).toBe(404);
+    expect((await call(items, "u-mira", { title_id: "t-last-caravan" }, { id: "pl-mira-weekend" })).json.position).toBe(3);
+    expect((await call(items, "u-mira", { title_id: "t-last-caravan" }, { id: "pl-mira-weekend" })).json.error.code).toBe("already_in_playlist");
+    expect((await call(items, "u-mira", { title_id: "t-beacon" }, { id: "pl-mira-weekend" })).status).toBe(404);
   });
 
   it("keeps other people out", async () => {
     expect((await show("pl-mira-weekend", "u-theo")).status).toBe(404);
-    expect((await call(items, "u-theo", { title_id: "t-ice-line" }, { id: "pl-mira-weekend" })).status).toBe(404);
+    expect((await call(items, "u-theo", { title_id: "t-whiteout" }, { id: "pl-mira-weekend" })).status).toBe(404);
   });
 
   it("reorders and removes with compact positions", async () => {
-    const order = ["t-salt-road", "t-ice-line", "t-glasshouse", "t-low-tide"];
+    const order = ["t-last-caravan", "t-whiteout", "t-the-hollow", "t-undertow"];
     expect((await call(reorder, "u-mira", { title_ids: order }, { id: "pl-mira-weekend" })).status).toBe(200);
     expect((await show("pl-mira-weekend")).json.items.map((i: { id: string }) => i.id)).toEqual(order);
     expect((await call(reorder, "u-mira", { title_ids: order.slice(1) }, { id: "pl-mira-weekend" })).status).toBe(422);
-    const del = await item.DELETE(req("DELETE", "/x", "u-mira"), ctx({ id: "pl-mira-weekend", titleId: "t-ice-line" }) as never);
+    const del = await item.DELETE(req("DELETE", "/x", "u-mira"), ctx({ id: "pl-mira-weekend", titleId: "t-whiteout" }) as never);
     expect(del.status).toBe(200);
     const after = (await show("pl-mira-weekend")).json.items;
     expect(after.map((i: { position: number }) => i.position)).toEqual([0, 1, 2]);
@@ -46,7 +46,7 @@ describe("playlists", () => {
 
   it("shows locked titles for a lower plan", async () => {
     const p = await call(lists, "u-theo", { name: "Mixed" });
-    await call(items, "u-theo", { title_id: "t-low-tide" }, { id: p.json.id });
+    await call(items, "u-theo", { title_id: "t-undertow" }, { id: p.json.id });
     expect((await show(p.json.id, "u-theo")).json.items[0].locked).toBe(true);
   });
 });

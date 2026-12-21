@@ -31,7 +31,7 @@ Open `/login` and pick a person. No password: the chosen user is kept in the bro
 | Theo Grant | Viewer | Basic (1 screen): Premium titles are locked |
 | Lena Ortiz | Viewer | Plan expired 3 days ago after a declined renewal |
 | Nia Okafor | Viewer | New on Premium with no watch history |
-| Elif Demir | Editor | Catalog, uploads and publishing; *Harbour Lights* waits in review |
+| Elif Demir | Editor | Catalog, uploads and publishing; *Beacon* waits in review |
 | Ravi Menon | Media ops | Transcoding queue with one dead job |
 | Sam Keller | Support | Subscriber lookup, extend, refund, end access |
 | Ada Brooks | Administrator | Analytics, incident checks, failure drills, kill switch, audit |
@@ -40,12 +40,12 @@ Test cards for checkout: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` i
 
 ## A walk through the main journey
 
-1. **Mira** (Home) resumes *The Salt Road* where she left off. The player asks the server for a signed link, sends a heartbeat every 15 s and saves progress on pause.
+1. **Mira** (Home) resumes *The Last Caravan* where she left off. The player asks the server for a signed link, sends a heartbeat every 15 s and saves progress on pause.
 2. She starts a second device, which is fine on Premium. A third device is refused with "screen limit". Stopping one frees the screen.
 3. **Theo** opens a Premium title and is told to upgrade. In Account he upgrades with a test card and pays only the difference for the days left.
 4. **Lena** tries to watch and is refused because her plan isn't active. She renews in Account and can watch again. A link issued before her plan lapsed stays dead.
 5. **Elif** (Studio) creates a title, uploads an MP4 per episode and watches each one move through probe → transcode → thumbnail. She can only publish once every episode has a ready video.
-6. **Ravi** (Media ops) sees the dead 480p job on *Harbour Lights*, retries it and runs the due jobs. The asset turns ready.
+6. **Ravi** (Media ops) sees the dead 480p job on *Beacon*, retries it and runs the due jobs. The asset turns ready.
 7. **Sam** (Subscribers) looks up Lena, sees the declined renewal and the refused plays, and extends her plan or refunds a payment. Every action needs a reason and is audited.
 8. **Ada** (Overview) sees plays, completion and job failure rates, revenue and the incident checks. She can switch on a storage, transcoder or email outage, or add CDN latency, and watch the checks react. The kill switch revokes a viewer's open sessions.
 
@@ -70,6 +70,8 @@ Test cards for checkout: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` i
 - **Payments:** card charges, refunds and provider callbacks, chosen by test card.
 - **Email:** an outbox with retries (`/api/notifications/dispatch`).
 
+Title artwork is in `public/posters/` (photos from Wikimedia Commons; sources, authors and licences in [`public/posters/CREDITS.md`](public/posters/CREDITS.md)). A title without an image, such as one an editor has just created, gets generated colour art.
+
 ## Recommendations and analytics
 
 - **Recommendations** (`lib/recommend.ts`): score = 2 × genre affinity + tag affinity + 0.3 · ln(1 + plays in the last 7 days). Affinity comes from what the viewer watched, weighted by how far they got. Finished and locked titles are skipped. New viewers get the most played titles of the week.
@@ -87,7 +89,7 @@ Example:
 ```bash
 curl "localhost:3000/api/titles?genre=documentary&q=salt"
 curl -X POST localhost:3000/api/playback/authorize -H 'x-demo-user: u-mira' -H 'content-type: application/json' \
-  -d '{"episode_id": "t-salt-road-e1", "device_id": "d-mira-tv"}'
+  -d '{"episode_id": "t-last-caravan-e1", "device_id": "d-mira-tv"}'
 curl -r 0-1023 -o /dev/null -w '%{http_code}\n' "localhost:3000<stream_url from the response>"
 ```
 

@@ -20,7 +20,7 @@ export type TitleRow = {
   tier_required: number; status: string; color: string; ink: string; version: number; episode_count: number; locked: boolean;
 };
 
-const TITLE_COLS = `t.id, t.name, t.kind, t.synopsis, t.genre, t.tags, t.year, t.tier_required, t.status, t.color, t.ink, t.version,
+const TITLE_COLS = `t.id, t.name, t.kind, t.synopsis, t.genre, t.tags, t.year, t.tier_required, t.status, t.color, t.ink, t.image, t.version,
   (SELECT count(*)::int FROM episodes e WHERE e.title_id = t.id) AS episode_count`;
 
 export async function listTitles(user: User | null, input: unknown) {

@@ -14,7 +14,8 @@ async function owned(db: Db, user: User, id: string, lock = false) {
 export async function listPlaylists(user: User) {
   return q(
     `SELECT p.id, p.name, p.created_at, count(i.title_id)::int AS items,
-            coalesce(array_agg(t.color ORDER BY i.position) FILTER (WHERE t.id IS NOT NULL), '{}') AS colors
+            coalesce(array_agg(t.color ORDER BY i.position) FILTER (WHERE t.id IS NOT NULL), '{}') AS colors,
+            coalesce(array_agg(t.image ORDER BY i.position) FILTER (WHERE t.id IS NOT NULL), '{}') AS images
        FROM playlists p LEFT JOIN playlist_items i ON i.playlist_id = p.id LEFT JOIN titles t ON t.id = i.title_id
       WHERE p.user_id = $1 GROUP BY p.id ORDER BY p.created_at`,
     [user.id],
@@ -25,7 +26,7 @@ export async function getPlaylist(user: User, id: string) {
   const p = await owned(pool, user, id);
   const tier = await userTier(user.id);
   const items = await q(
-    `SELECT t.id, t.name, t.kind, t.genre, t.year, t.color, t.ink, t.status, i.position, t.tier_required > $2 AS locked
+    `SELECT t.id, t.name, t.kind, t.genre, t.year, t.color, t.ink, t.image, t.status, i.position, t.tier_required > $2 AS locked
        FROM playlist_items i JOIN titles t ON t.id = i.title_id WHERE i.playlist_id = $1 ORDER BY i.position`,
     [id, tier],
   );

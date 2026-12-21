@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Art, artInk } from "./art";
 import { useState } from "react";
 import { useToast } from "./toast";
 import { label, pct } from "@/lib/format";
@@ -57,17 +58,15 @@ export const Progress = ({ pos, dur, thin }: { pos: number; dur: number; thin?: 
   </div>
 );
 
-type PosterT = { id: string; name: string; color: string; ink: string; locked?: boolean; kind?: string; year?: number; genre?: string };
+type PosterT = { id: string; name: string; color: string; ink: string; image?: string | null; locked?: boolean; kind?: string; year?: number; genre?: string };
 
 /** Flat colour artwork in the title's own colours. */
 export function Poster({ t, tall, meta, progress, href }: { t: PosterT; tall?: boolean; meta?: React.ReactNode; progress?: { pos: number; dur: number }; href?: string }) {
   return (
     <Link href={href ?? `/title/${t.id}`} className="group flex flex-col gap-2 min-w-0">
-      <div className={`relative rounded-xl overflow-hidden flex items-end p-3 ${tall ? "aspect-[2/3]" : "aspect-video"} transition group-hover:brightness-110`} style={{ background: t.color, color: t.ink }}>
-        <svg aria-hidden="true" viewBox="0 0 100 60" preserveAspectRatio="none" className="absolute inset-0 h-full w-full opacity-25">
-          <circle cx="78" cy="18" r="14" fill={t.ink} /><path d="M0 46 Q30 30 55 42 T100 38 V60 H0z" fill={t.ink} />
-        </svg>
-        <span className="relative font-extrabold text-lg leading-tight line-clamp-2">{t.name}</span>
+      <div className={`relative rounded-xl overflow-hidden flex items-end p-3 ${tall ? "aspect-[2/3]" : "aspect-video"} transition group-hover:brightness-110`} style={{ background: t.color, color: artInk(t) }}>
+        <Art image={t.image} color={t.color} ink={t.ink} sizes={tall ? "(max-width: 640px) 50vw, 240px" : "(max-width: 640px) 80vw, 300px"} />
+        <span className="relative font-extrabold text-lg leading-tight line-clamp-2 drop-shadow">{t.name}</span>
         {t.locked && <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-md bg-bg/90 text-ink text-xs font-semibold px-2 py-1"><LockIcon className="h-3 w-3" />Premium</span>}
       </div>
       {progress && <Progress pos={progress.pos} dur={progress.dur} thin />}

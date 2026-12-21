@@ -39,22 +39,22 @@ export const openapi = {
       post: { tags: ["Catalog"], summary: "Create a draft title (editor); a film gets its feature episode", parameters: [user("u-elif")], requestBody: body(obj(["name", "kind", "genre", "year"], { name: str, kind: { type: "string", enum: ["film", "series"] }, synopsis: str, genre: str, tags: { type: "array", items: str }, year: int, tier_required: { type: "integer", enum: [1, 2] }, color: str, ink: str })), responses: { 201: ok("Title id"), 400: err, 403: err } },
     },
     "/api/titles/{id}": {
-      get: { tags: ["Catalog"], summary: "Title with episodes, asset status and the caller's progress", parameters: [optUser, id("Title", "t-night-ferry")], responses: { 200: ok("Title"), 404: err } },
-      patch: { tags: ["Catalog"], summary: "Edit metadata with optimistic locking", parameters: [user("u-elif"), id("Title", "t-harbour-lights")], requestBody: body(obj(["version"], { version: int, name: str, synopsis: str, tags: { type: "array", items: str }, tier_required: int })), responses: { 200: ok("New version"), 409: ok("stale_version") } },
+      get: { tags: ["Catalog"], summary: "Title with episodes, asset status and the caller's progress", parameters: [optUser, id("Title", "t-night-crossing")], responses: { 200: ok("Title"), 404: err } },
+      patch: { tags: ["Catalog"], summary: "Edit metadata with optimistic locking", parameters: [user("u-elif"), id("Title", "t-beacon")], requestBody: body(obj(["version"], { version: int, name: str, synopsis: str, tags: { type: "array", items: str }, tier_required: int })), responses: { 200: ok("New version"), 409: ok("stale_version") } },
     },
-    "/api/titles/{id}/status": { post: { tags: ["Catalog"], summary: "Move through draft → review → published → archived; publishing needs a ready video for every episode", parameters: [user("u-elif"), id("Title", "t-harbour-lights")], requestBody: body(obj(["to"], { to: { type: "string", enum: ["draft", "review", "published", "archived"] } })), responses: { 200: ok("Status"), 409: ok("invalid_transition"), 422: ok("assets_not_ready, no_episodes") } } },
-    "/api/titles/{id}/episodes": { post: { tags: ["Catalog"], summary: "Add an episode to a series", parameters: [user("u-elif"), id("Title", "t-harbour-lights")], requestBody: body(obj(["number", "name"], { season: int, number: int, name: str })), responses: { 201: ok("Episode"), 409: ok("episode_exists"), 422: ok("film_has_one_episode") } } },
+    "/api/titles/{id}/status": { post: { tags: ["Catalog"], summary: "Move through draft → review → published → archived; publishing needs a ready video for every episode", parameters: [user("u-elif"), id("Title", "t-beacon")], requestBody: body(obj(["to"], { to: { type: "string", enum: ["draft", "review", "published", "archived"] } })), responses: { 200: ok("Status"), 409: ok("invalid_transition"), 422: ok("assets_not_ready, no_episodes") } } },
+    "/api/titles/{id}/episodes": { post: { tags: ["Catalog"], summary: "Add an episode to a series", parameters: [user("u-elif"), id("Title", "t-beacon")], requestBody: body(obj(["number", "name"], { season: int, number: int, name: str })), responses: { 201: ok("Episode"), 409: ok("episode_exists"), 422: ok("film_has_one_episode") } } },
     "/api/episodes/{id}/upload": {
       post: {
         tags: ["Media"], summary: "Upload an MP4 (≤4 MB) for an episode",
         description: "Checks the type, the MP4 header and the size, and records rejected uploads. A byte-identical re-upload returns the existing asset (200). Otherwise the file is stored and a probe job is queued in one transaction; processing starts right after the response.",
-        parameters: [user("u-elif"), id("Episode", "t-quiet-orchard-e1")],
+        parameters: [user("u-elif"), id("Episode", "t-the-orchard-e1")],
         requestBody: { required: true, content: { "multipart/form-data": { schema: obj(["file"], { file: { type: "string", format: "binary" } }) } } },
         responses: { 201: ok("Asset queued"), 200: ok("Duplicate upload"), 403: err, 404: err, 413: err, 415: err },
       },
     },
     "/api/assets": { get: { tags: ["Media"], summary: "Assets with renditions and dead-job counts, plus recent rejected uploads", parameters: [user("u-ravi"), q("status", { type: "string", enum: ["uploaded", "processing", "ready", "failed"] })], responses: { 200: ok("Assets") } } },
-    "/api/assets/{id}": { get: { tags: ["Media"], summary: "Asset with probe results, renditions, jobs and thumbnails", parameters: [user("u-ravi"), id("Asset", "a-t-harbour-lights-e3")], responses: { 200: ok("Asset"), 404: err } } },
+    "/api/assets/{id}": { get: { tags: ["Media"], summary: "Asset with probe results, renditions, jobs and thumbnails", parameters: [user("u-ravi"), id("Asset", "a-t-beacon-e3")], responses: { 200: ok("Asset"), 404: err } } },
     "/api/jobs": { get: { tags: ["Media"], summary: "Processing jobs (probe, transcode, thumbnail)", parameters: [user("u-ravi"), q("state", { type: "string", enum: ["queued", "running", "done", "dead"] })], responses: { 200: ok("Jobs") } } },
     "/api/jobs/run": { post: { tags: ["Media"], summary: "Run due jobs now", description: "Claims jobs with FOR UPDATE SKIP LOCKED and a 60 s lease. Failures back off 2^attempts seconds; after 3 attempts, or at once for a corrupt file, a job is dead and ops are emailed.", parameters: [user("u-ravi")], responses: { 200: ok("Counts", obj([], { done: int, retry: int, dead: int })) } } },
     "/api/jobs/{id}/retry": { post: { tags: ["Media"], summary: "Requeue a dead job", parameters: [user("u-ravi"), id("Job", "uuid")], responses: { 200: ok("Queued"), 409: ok("job_not_dead") } } },
@@ -87,7 +87,7 @@ export const openapi = {
       delete: { tags: ["Playlists"], summary: "Delete a playlist", parameters: [user("u-mira"), id("Playlist", "pl-mira-docs")], responses: { 200: ok("Deleted"), 404: err } },
     },
     "/api/playlists/{id}/items": { post: { tags: ["Playlists"], summary: "Add a published title at the end", parameters: [user("u-mira"), id("Playlist", "pl-mira-weekend")], requestBody: body(obj(["title_id"], { title_id: str })), responses: { 201: ok("Item"), 409: ok("already_in_playlist") } } },
-    "/api/playlists/{id}/items/{titleId}": { delete: { tags: ["Playlists"], summary: "Remove a title; positions close up", parameters: [user("u-mira"), id("Playlist", "pl-mira-weekend"), path("titleId", "Title", "t-ice-line")], responses: { 200: ok("Removed"), 404: err } } },
+    "/api/playlists/{id}/items/{titleId}": { delete: { tags: ["Playlists"], summary: "Remove a title; positions close up", parameters: [user("u-mira"), id("Playlist", "pl-mira-weekend"), path("titleId", "Title", "t-whiteout")], responses: { 200: ok("Removed"), 404: err } } },
     "/api/playlists/{id}/reorder": { post: { tags: ["Playlists"], summary: "Set the order (must list every title once)", parameters: [user("u-mira"), id("Playlist", "pl-mira-weekend")], requestBody: body(obj(["title_ids"], { title_ids: { type: "array", items: str } })), responses: { 200: ok("Reordered"), 422: ok("order_mismatch") } } },
     "/api/subscriptions/checkout": {
       post: {

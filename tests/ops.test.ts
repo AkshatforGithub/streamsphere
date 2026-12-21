@@ -32,7 +32,7 @@ describe("ops and incidents", () => {
     let j = (await get(incidents, "u-ravi")).json;
     expect(check(j, "transcoding")).toBe("critical");
     expect(check(j, "entitlements")).toBe("ok");
-    const s = await call(authorize, "u-theo", { episode_id: "t-ice-line-e1", device_id: "d-theo-laptop" });
+    const s = await call(authorize, "u-theo", { episode_id: "t-whiteout-e1", device_id: "d-theo-laptop" });
     await pool.query("UPDATE subscriptions SET current_period_end = now() - interval '1 second' WHERE id = 's-theo'");
     j = (await get(incidents, "u-ravi")).json;
     expect(check(j, "entitlements")).toBe("critical");
