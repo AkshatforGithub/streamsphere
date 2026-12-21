@@ -38,7 +38,7 @@ describe("catalog", () => {
     const s = await title.GET(req("GET", "/x", "u-elif"), ctx({ id: "t-harbour-lights" }) as never);
     const j = await s.json();
     expect(j.episodes).toHaveLength(3);
-    expect(j.episodes[2].asset_status).toBe("processing");
+    expect(j.episodes[2].asset_status).toBe("failed");
   });
 
   it("only editors create titles; films get a feature episode", async () => {

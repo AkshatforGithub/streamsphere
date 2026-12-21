@@ -9,7 +9,8 @@
     "lint": "eslint",
     "db:setup": "node scripts/db-setup.mjs",
     "test": "vitest run",
-    "docs:api": "node --no-warnings scripts/postman.mts"
+    "docs:api": "node --no-warnings scripts/postman.mts",
+    "bench:probe": "node --no-warnings scripts/bench-probe.mts"
   },
   "dependencies": {
     "next": "16.5.3",

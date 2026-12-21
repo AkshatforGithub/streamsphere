@@ -68,7 +68,7 @@ FROM assets a CROSS JOIN (VALUES ('720p', 1280, 720, 78), ('480p', 854, 480, 66)
 -- Harbour Lights ep 3: uploaded, two renditions done, the 480p transcode ran out of retries.
 INSERT INTO assets (id, episode_id, object_key, filename, mime, size_bytes, sha256, status, duration_s, width, height, error, created_by, created_at)
 VALUES ('a-t-harbour-lights-e3', 't-harbour-lights-e3', 'bundled/sample-720p.mp4', 'harbour-lights-3.mp4', 'video/mp4', 197311, 'seed-harbour-3',
-        'processing', 20, 1280, 720, NULL, 'u-elif', now() - interval '2 hours');
+        'failed', 20, 1280, 720, 'transcode 480p: transcoder timed out after 30 s', 'u-elif', now() - interval '2 hours');
 INSERT INTO renditions (asset_id, profile, width, height, bitrate_kbps, object_key) VALUES
   ('a-t-harbour-lights-e3', '720p', 1280, 720, 78, 'bundled/sample-720p.mp4'),
   ('a-t-harbour-lights-e3', '360p', 640, 360, 58, 'bundled/sample-360p.mp4');
